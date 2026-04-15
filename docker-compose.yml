@@ -1,0 +1,41 @@
+services:
+  # ── Redis ────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: voice_agent_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── FastAPI Backend ───────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voice_agent_app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-7860}:${PORT:-7860}"
+    env_file:
+      - .env
+    environment:
+      # Override Redis host to the compose service name
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - PORT=${PORT:-7860}
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      # Persist SQLite database across restarts (mount the data dir, not the file)
+      - db_data:/app/data
+      # Bind-mount Vosk models from host so they don't need re-downloading
+      - ./models:/app/models
+
+volumes:
+  db_data:

@@ -1,0 +1,339 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 60 10% 92%;  /* Grainy beige base */
+    --foreground: 240 10% 4%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 4%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+
+    --primary: 340 82% 52%; /* Stark Magenta */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 240 10% 4%;
+
+    --muted: 0 0% 90%;
+    --muted-foreground: 240 10% 40%;
+
+    --accent: 45 93% 47%; /* Stark Yellow */
+    --accent-foreground: 240 10% 4%;
+
+    --destructive: 0 85% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 10% 4%; /* Hard Black borders */
+    --input: 0 0% 100%;
+    --ring: 240 10% 4%;
+
+    --radius: 0;
+
+    --recording: 0 85% 58%;
+    --waveform: 240 10% 4%;
+    --status-connected: 160 70% 30%;
+    --status-disconnected: 0 72% 55%;
+    --latency-good: 160 70% 30%;
+    --latency-warn: 40 90% 45%;
+    --latency-bad: 0 72% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-black;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Space Grotesk', sans-serif;
+    overflow: hidden;
+  }
+  h1, h2, h3, h4, h5, h6, .display-font {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+  }
+  code, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* ═══ NEO-BRUTALIST BACKGROUND & NOISE ═══ */
+.glass-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #edede8;
+}
+
+.glass-bg::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Add an underlying brutalist spray gradient */
+.glass-bg::after {
+  content: '';
+  position: absolute;
+  width: 800px;
+  height: 800px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 0, 106, 0.45) 0%, transparent 60%);
+  bottom: -20%;
+  left: -10%;
+  animation: float-blob 20s ease-in-out infinite;
+  z-index: 0;
+}
+
+.glass-blob-3 {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(100, 100, 255, 0.25) 0%, transparent 60%);
+  top: 10%;
+  right: -5%;
+  animation: float-blob 25s ease-in-out infinite reverse;
+  z-index: 0;
+}
+
+@keyframes float-blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(80px, -40px) scale(1.1); }
+}
+
+/* ═══ NEO-BRUTALIST PANELS ═══ */
+.glass-card {
+  background: #ffffff;
+  border: 3px solid #000;
+  border-bottom-width: 8px;
+  border-right-width: 8px;
+  border-radius: 0;
+}
+
+.glass-card-sm {
+  background: #fbfbfb;
+  border: 2px solid #000;
+  border-bottom-width: 4px;
+  border-right-width: 4px;
+  border-radius: 0;
+}
+
+/* Overriding old translucent backgrounds in panels */
+.bg-\[\#1e1b4b\]\/50 {
+  background-color: transparent !important;
+}
+
+/* ═══ GEOMETRIC ASTERISK ORB ═══ */
+.voice-orb-container {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voice-orb {
+  width: 90px;
+  height: 90px;
+  background: #fff;
+  border: 4px solid #000;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.1s ease;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  box-shadow: 6px 6px 0px rgba(0,0,0,1);
+}
+
+.voice-orb.active {
+  transform: scale(1.2) rotate(15deg);
+  background: #000;
+}
+
+.ripple-ring {
+  position: absolute;
+  border: 3px solid #000;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 0 !important;
+}
+
+.ripple-ring:nth-child(1) { width: 120px; height: 120px; }
+.ripple-ring:nth-child(2) { width: 160px; height: 160px; }
+.ripple-ring:nth-child(3) { width: 200px; height: 200px; }
+
+.voice-orb.active ~ .ripple-ring {
+  animation: ripple-pulse 0.4s steps(4) infinite;
+}
+
+.voice-orb.active ~ .ripple-ring:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.voice-orb.active ~ .ripple-ring:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+@keyframes ripple-pulse {
+  0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); border-width: 3px; }
+  50% { transform: translate(-50%, -50%) scale(1.1) rotate(5deg); border-width: 6px; }
+  100% { transform: translate(-50%, -50%) scale(1.2) rotate(10deg); opacity: 0; }
+}
+
+/* ═══ WAVEFORM BARS ═══ */
+.waveform-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 48px;
+}
+
+.waveform-bar {
+  width: 14px;
+  background: #000 !important;
+  border-radius: 0;
+  transition: height 0.05s steps(3);
+}
+
+.waveform-bar.active {
+  animation: waveform 0.3s steps(4) infinite;
+}
+
+@keyframes waveform {
+  0%, 100% { height: 8px; }
+  50% { height: 42px; transform: skewX(-15deg); }
+}
+
+/* ═══ RAW GRADIENT TEXT ═══ */
+.gradient-text {
+  color: #000;
+  background: transparent;
+  -webkit-text-fill-color: #000;
+  text-shadow: 2px 2px 0px #ff0066, -2px -2px 0px #00ffff;
+}
+
+/* ═══ BRUTALIST BUTTONS ═══ */
+.gradient-btn {
+  background: #000;
+  color: #fff;
+  border: 3px solid #000;
+  border-radius: 0;
+  padding: 12px 24px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.1s;
+  box-shadow: 4px 4px 0px rgba(0, 0, 0, 1);
+}
+
+.gradient-btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px rgba(0, 0, 0, 1);
+  background: #ff0066;
+  color: #fff;
+  opacity: 1;
+}
+
+.gradient-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ghost-btn {
+  background: #fff;
+  color: #000;
+  border: 3px solid #000;
+  border-radius: 0;
+  padding: 12px 24px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.1s;
+  box-shadow: 4px 4px 0px #000;
+}
+
+.ghost-btn:hover {
+  background: #ffff00;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #000;
+}
+
+/* ═══ LISTENING BADGE MUST BE A HUGE MARQUEE ═══ */
+.listening-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ff0066;
+  border: 3px solid #000;
+  color: #fff;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0px #000;
+  animation: twitch 0.2s infinite;
+}
+
+.listening-dot {
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 2px solid #000;
+}
+
+@keyframes twitch {
+  0% { transform: translate(0, 0) }
+  50% { transform: translate(1px, -1px) }
+  100% { transform: translate(-1px, 1px) }
+}
+
+/* ═══ SCROLLBAR ═══ */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 12px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #fff;
+  border-left: 3px solid #000;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #000;
+  border-left: 3px solid #000;
+}
+
+/* ═══ PULSE RING ═══ */
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.2); opacity: 0; border-width: 8px; }
+}
+
+/* ═══ TICKER / MARQUEE ═══ */
+@keyframes marquee-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee-scroll 18s linear infinite;
+}
